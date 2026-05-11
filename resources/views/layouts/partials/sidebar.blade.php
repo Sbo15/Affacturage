@@ -12,22 +12,26 @@
             ['label' => 'Sociétés débitrices', 'route' => 'admin.debtors.index', 'icon' => 'briefcase'],
             ['label' => 'Factures', 'route' => 'admin.invoices.index', 'icon' => 'document-text'],
             ['label' => 'Taux & commissions', 'route' => 'admin.commissions.index', 'icon' => 'calculator'],
+            ['label' => 'Administrateurs', 'route' => 'admin.users.index', 'icon' => 'users'],
         ],
         'bank' => [
             ['label' => 'Tableau de bord', 'route' => 'bank.dashboard', 'icon' => 'home'],
             ['label' => 'Factures à analyser', 'route' => 'bank.invoices.index', 'icon' => 'inbox', 'query' => ['status' => 'submitted']],
             ['label' => 'Toutes les factures', 'route' => 'bank.invoices.index', 'icon' => 'document-text'],
+            ['label' => 'Utilisateurs', 'route' => 'bank.users.index', 'icon' => 'users'],
         ],
         'debtor' => [
             ['label' => 'Tableau de bord', 'route' => 'debtor.dashboard', 'icon' => 'home'],
             ['label' => 'Factures à valider', 'route' => 'debtor.invoices.index', 'icon' => 'document-magnifying-glass', 'query' => ['status' => 'sent_to_debtor']],
             ['label' => 'Toutes les factures', 'route' => 'debtor.invoices.index', 'icon' => 'document-text'],
             ['label' => 'Quota', 'route' => 'debtor.quota.index', 'icon' => 'chart-bar'],
+            ['label' => 'Utilisateurs', 'route' => 'debtor.users.index', 'icon' => 'users'],
         ],
         'client' => [
             ['label' => 'Tableau de bord', 'route' => 'client.dashboard', 'icon' => 'home'],
             ['label' => 'Mes factures', 'route' => 'client.invoices.index', 'icon' => 'document-text'],
             ['label' => 'Nouvelle facture', 'route' => 'client.invoices.create', 'icon' => 'plus-circle'],
+            ['label' => 'Mon équipe', 'route' => 'client.users.index', 'icon' => 'users'],
         ],
     ];
 
@@ -52,6 +56,7 @@
             'chart-bar' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 19V5m4 14V11m4 8V7m4 12V13m4 6V9"/>',
             'chat-bubble-left-right' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M9 19l-4 3v-5H4a2 2 0 01-2-2V6a2 2 0 012-2h12a2 2 0 012 2v2"/><path stroke-width="1.5" d="M14 10h6a2 2 0 012 2v7l-3-2h-5a2 2 0 01-2-2v-3a2 2 0 012-2z"/>',
             'bell' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/>',
+            'users' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-5a4 4 0 11-8 0 4 4 0 018 0zm6 0a4 4 0 11-8 0 4 4 0 018 0z"/>',
             default => '<circle cx="12" cy="12" r="3" stroke-width="1.5"/>',
         };
     };
