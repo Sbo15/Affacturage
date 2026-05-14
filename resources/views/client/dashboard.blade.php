@@ -45,6 +45,10 @@
     </div>
 </div>
 
+<div class="mt-6">
+    <x-dashboard-charts />
+</div>
+
 <div class="mt-6 rounded-2xl bg-white border border-slate-200 shadow-card">
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <h3 class="font-bold text-slate-900">Mes factures récentes</h3>

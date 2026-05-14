@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
@@ -22,7 +23,8 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $query = User::with('roles')->where('account_type', User::ACCOUNT_ADMIN);
+        $type = $request->get('type', 'admin');
+        $query = User::with(['roles'])->where('account_type', $type);
 
         if ($search = $request->get('q')) {
             $query->where(function ($q) use ($search) {
@@ -34,7 +36,19 @@ class UserController extends Controller
 
         $users = $query->latest()->paginate(15)->withQueryString();
 
-        return view('admin.users.index', ['users' => $users, 'availableRoles' => $this->adminRoles]);
+        $tabs = [
+            'admin' => ['label' => 'Administrateurs', 'count' => User::where('account_type', 'admin')->count()],
+            'bank' => ['label' => 'Banques', 'count' => User::where('account_type', 'bank')->count()],
+            'debtor' => ['label' => 'Débiteurs', 'count' => User::where('account_type', 'debtor')->count()],
+            'client' => ['label' => 'Clients', 'count' => User::where('account_type', 'client')->count()],
+        ];
+
+        return view('admin.users.index', [
+            'users' => $users,
+            'availableRoles' => $this->adminRoles,
+            'currentType' => $type,
+            'tabs' => $tabs,
+        ]);
     }
 
     public function create()
@@ -138,5 +152,75 @@ class UserController extends Controller
         $audit->log('admin_user.deleted', $user);
         $user->delete();
         return back()->with('success', 'Administrateur supprimé.');
+    }
+
+    public function resetAnyUserPassword(Request $request, User $user, NotificationService $notifier, AuditLogger $audit)
+    {
+        abort_unless($request->user()->hasRole(['super_admin', 'admin_support', 'admin_metier']), 403);
+
+        $request->validate(['reason' => ['required', 'string', 'max:500']]);
+
+        $newPassword = Str::random(14);
+        $user->update(['password' => Hash::make($newPassword)]);
+
+        $audit->log('admin.password_reset_for_user', $user, [
+            'context' => [
+                'reason' => $request->get('reason'),
+                'performed_by' => $request->user()->id,
+                'target_email' => $user->email,
+            ],
+        ]);
+
+        $notifier->notify(
+            $user,
+            'password.reset_by_admin',
+            'Mot de passe réinitialisé',
+            "Votre mot de passe a été réinitialisé par l'administration suite à votre demande.",
+            ['icon' => 'shield-check', 'color' => 'amber']
+        );
+
+        return back()->with('success', "Nouveau mot de passe pour {$user->email} : {$newPassword}");
+    }
+
+    public function impersonate(Request $request, User $user, AuditLogger $audit)
+    {
+        abort_unless($request->user()->hasRole('super_admin'), 403);
+        abort_if($user->id === $request->user()->id, 422);
+        abort_unless(in_array($user->account_type, [User::ACCOUNT_BANK, User::ACCOUNT_DEBTOR, User::ACCOUNT_CLIENT], true), 422);
+
+        $audit->log('admin.impersonate.start', $user, [
+            'context' => ['from_user' => $request->user()->id],
+        ]);
+
+        session()->put('impersonator_id', $request->user()->id);
+        Auth::login($user);
+
+        return redirect()->to(match ($user->account_type) {
+            User::ACCOUNT_BANK => route('bank.dashboard'),
+            User::ACCOUNT_DEBTOR => route('debtor.dashboard'),
+            User::ACCOUNT_CLIENT => route('client.dashboard'),
+            default => route('admin.dashboard'),
+        })->with('success', "Vous êtes maintenant connecté en tant que {$user->full_name}.");
+    }
+
+    public function stopImpersonate(Request $request, AuditLogger $audit)
+    {
+        $impersonatorId = session()->pull('impersonator_id');
+        if (!$impersonatorId) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        $impersonator = User::find($impersonatorId);
+        if (!$impersonator) {
+            Auth::logout();
+            return redirect()->route('login');
+        }
+
+        $audit->log('admin.impersonate.stop', $request->user(), [
+            'context' => ['returning_to' => $impersonatorId],
+        ]);
+
+        Auth::login($impersonator);
+        return redirect()->route('admin.dashboard')->with('success', "Retour à votre compte administrateur.");
     }
 }

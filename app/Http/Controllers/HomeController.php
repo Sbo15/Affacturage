@@ -22,9 +22,17 @@ class HomeController extends Controller
 
     public function locale(Request $request, string $locale)
     {
-        if (in_array($locale, ['fr', 'en'])) {
-            session()->put('locale', $locale);
+        if (!in_array($locale, ['fr', 'en'])) {
+            return back();
         }
+
+        session()->put('locale', $locale);
+        app()->setLocale($locale);
+
+        if ($user = $request->user()) {
+            $user->update(['preferred_locale' => $locale]);
+        }
+
         return back();
     }
 

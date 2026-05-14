@@ -54,6 +54,10 @@
     </div>
 </div>
 
+<div class="mt-6">
+    <x-dashboard-charts />
+</div>
+
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
     <div class="rounded-2xl bg-white border border-slate-200 shadow-card">
         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">

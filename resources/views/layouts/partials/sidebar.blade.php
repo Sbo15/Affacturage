@@ -6,13 +6,16 @@
 
     $menus = [
         'admin' => [
-            ['label' => 'Tableau de bord', 'route' => 'admin.dashboard', 'icon' => 'home'],
-            ['label' => 'Clients', 'route' => 'admin.clients.index', 'icon' => 'building-office'],
-            ['label' => 'Banques', 'route' => 'admin.banks.index', 'icon' => 'building-library'],
-            ['label' => 'Sociétés débitrices', 'route' => 'admin.debtors.index', 'icon' => 'briefcase'],
-            ['label' => 'Factures', 'route' => 'admin.invoices.index', 'icon' => 'document-text'],
-            ['label' => 'Taux & commissions', 'route' => 'admin.commissions.index', 'icon' => 'calculator'],
-            ['label' => 'Administrateurs', 'route' => 'admin.users.index', 'icon' => 'users'],
+            ['label' => __('Tableau de bord'), 'route' => 'admin.dashboard', 'icon' => 'home'],
+            ['label' => __('Clients'), 'route' => 'admin.clients.index', 'icon' => 'building-office'],
+            ['label' => __('Banques'), 'route' => 'admin.banks.index', 'icon' => 'building-library'],
+            ['label' => __('Sociétés débitrices'), 'route' => 'admin.debtors.index', 'icon' => 'briefcase'],
+            ['label' => __('Factures'), 'route' => 'admin.invoices.index', 'icon' => 'document-text'],
+            ['label' => 'Vue d\'ensemble commissions', 'route' => 'admin.commissions.overview', 'icon' => 'chart-pie'],
+            ['label' => 'Grille de commissions', 'route' => 'admin.commissions.index', 'icon' => 'calculator'],
+            ['label' => __('Audit'), 'route' => 'admin.audit.index', 'icon' => 'eye'],
+            ['label' => __('Administrateurs'), 'route' => 'admin.users.index', 'icon' => 'users'],
+            ['label' => __('Paramètres'), 'route' => 'admin.settings.index', 'icon' => 'cog'],
         ],
         'bank' => [
             ['label' => 'Tableau de bord', 'route' => 'bank.dashboard', 'icon' => 'home'],
@@ -57,6 +60,8 @@
             'chat-bubble-left-right' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M9 19l-4 3v-5H4a2 2 0 01-2-2V6a2 2 0 012-2h12a2 2 0 012 2v2"/><path stroke-width="1.5" d="M14 10h6a2 2 0 012 2v7l-3-2h-5a2 2 0 01-2-2v-3a2 2 0 012-2z"/>',
             'bell' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/>',
             'users' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-5a4 4 0 11-8 0 4 4 0 018 0zm6 0a4 4 0 11-8 0 4 4 0 018 0z"/>',
+            'eye' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>',
+            'cog' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
             default => '<circle cx="12" cy="12" r="3" stroke-width="1.5"/>',
         };
     };

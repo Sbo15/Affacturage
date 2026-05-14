@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'account' => EnsureAccountType::class,
             'active' => EnsureAccountIsActive::class,
+            'manage_users' => \App\Http\Middleware\EnsureCanManageUsers::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

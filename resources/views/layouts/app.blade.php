@@ -11,6 +11,7 @@
 
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -58,6 +59,15 @@
 <body class="font-sans antialiased text-slate-800 bg-slate-50 min-h-screen">
 
 @auth
+    @if(session()->has('impersonator_id'))
+        <div class="bg-amber-500 text-white px-4 py-2 text-sm flex items-center justify-between sticky top-0 z-50 shadow">
+            <p class="font-medium">⚠️ Mode impersonation : vous êtes connecté en tant que <strong>{{ auth()->user()->full_name }}</strong></p>
+            <form action="{{ route('admin.users.stopImpersonate') }}" method="POST">
+                @csrf
+                <button class="px-3 py-1 rounded bg-white/20 hover:bg-white/30 text-xs font-semibold">Revenir à mon compte admin</button>
+            </form>
+        </div>
+    @endif
     <div class="flex min-h-screen">
         @include('layouts.partials.sidebar')
         <div class="flex-1 flex flex-col min-h-screen md:pl-72">

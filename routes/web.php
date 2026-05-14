@@ -6,10 +6,12 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Bank;
 use App\Http\Controllers\Client;
 use App\Http\Controllers\Debtor;
+use App\Http\Controllers\DashboardChartController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\KycController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'landing'])->name('home');
@@ -33,6 +35,19 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['active'])->group(function () {
 
+        Route::prefix('profile')->name('profile.')->group(function () {
+            Route::get('/', [ProfileController::class, 'show'])->name('show');
+            Route::put('/', [ProfileController::class, 'update'])->name('update');
+            Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password');
+            Route::put('/preferences', [ProfileController::class, 'updatePreferences'])->name('preferences');
+        });
+
+        Route::prefix('charts')->name('charts.')->group(function () {
+            Route::get('/volume', [DashboardChartController::class, 'volume'])->name('volume');
+            Route::get('/status', [DashboardChartController::class, 'statusBreakdown'])->name('status');
+            Route::get('/commissions', [DashboardChartController::class, 'commissions'])->name('commissions');
+        });
+
         Route::prefix('notifications')->name('notifications.')->group(function () {
             Route::get('/', [NotificationController::class, 'index'])->name('index');
             Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('readAll');
@@ -50,9 +65,15 @@ Route::middleware('auth')->group(function () {
         Route::middleware(['account:admin'])->prefix('admin')->name('admin.')->group(function () {
             Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
-            Route::resource('users', Admin\UserController::class)->except(['show']);
-            Route::post('users/{user}/block', [Admin\UserController::class, 'block'])->name('users.block');
-            Route::post('users/{user}/unblock', [Admin\UserController::class, 'unblock'])->name('users.unblock');
+            Route::middleware('manage_users')->group(function () {
+                Route::resource('users', Admin\UserController::class)->except(['show']);
+                Route::post('users/{user}/block', [Admin\UserController::class, 'block'])->name('users.block');
+                Route::post('users/{user}/unblock', [Admin\UserController::class, 'unblock'])->name('users.unblock');
+            });
+
+            Route::post('users/{user}/reset-any-password', [Admin\UserController::class, 'resetAnyUserPassword'])->name('users.resetAnyPassword');
+            Route::post('users/{user}/impersonate', [Admin\UserController::class, 'impersonate'])->name('users.impersonate');
+            Route::post('users/stop-impersonate', [Admin\UserController::class, 'stopImpersonate'])->name('users.stopImpersonate');
 
             Route::resource('clients', Admin\ClientController::class)->only(['index', 'show']);
             Route::post('clients/{client}/activate', [Admin\ClientController::class, 'activate'])->name('clients.activate');
@@ -67,15 +88,24 @@ Route::middleware('auth')->group(function () {
 
             Route::get('commissions', [Admin\CommissionController::class, 'index'])->name('commissions.index');
             Route::put('commissions/{commission}', [Admin\CommissionController::class, 'update'])->name('commissions.update');
+            Route::get('commissions/overview', [Admin\CommissionController::class, 'overview'])->name('commissions.overview');
+
+            Route::get('audit', [Admin\AuditController::class, 'index'])->name('audit.index');
+            Route::get('audit/logins', [Admin\AuditController::class, 'logins'])->name('audit.logins');
+
+            Route::get('settings', [Admin\SettingsController::class, 'index'])->name('settings.index');
+            Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
         });
 
         Route::middleware(['account:bank'])->prefix('bank')->name('bank.')->group(function () {
             Route::get('/', [Bank\DashboardController::class, 'index'])->name('dashboard');
 
-            Route::resource('users', Bank\UserController::class)->except(['show']);
-            Route::post('users/{user}/block', [Bank\UserController::class, 'block'])->name('users.block');
-            Route::post('users/{user}/unblock', [Bank\UserController::class, 'unblock'])->name('users.unblock');
-            Route::post('users/{user}/reset-password', [Bank\UserController::class, 'resetPassword'])->name('users.resetPassword');
+            Route::middleware('manage_users')->group(function () {
+                Route::resource('users', Bank\UserController::class)->except(['show']);
+                Route::post('users/{user}/block', [Bank\UserController::class, 'block'])->name('users.block');
+                Route::post('users/{user}/unblock', [Bank\UserController::class, 'unblock'])->name('users.unblock');
+                Route::post('users/{user}/reset-password', [Bank\UserController::class, 'resetPassword'])->name('users.resetPassword');
+            });
 
             Route::resource('invoices', Bank\InvoiceController::class)->only(['index', 'show']);
             Route::post('invoices/{invoice}/acquire', [Bank\InvoiceController::class, 'acquire'])->name('invoices.acquire');
@@ -87,10 +117,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware(['account:debtor'])->prefix('debtor')->name('debtor.')->group(function () {
             Route::get('/', [Debtor\DashboardController::class, 'index'])->name('dashboard');
 
-            Route::resource('users', Debtor\UserController::class)->except(['show']);
-            Route::post('users/{user}/block', [Debtor\UserController::class, 'block'])->name('users.block');
-            Route::post('users/{user}/unblock', [Debtor\UserController::class, 'unblock'])->name('users.unblock');
-            Route::post('users/{user}/reset-password', [Debtor\UserController::class, 'resetPassword'])->name('users.resetPassword');
+            Route::middleware('manage_users')->group(function () {
+                Route::resource('users', Debtor\UserController::class)->except(['show']);
+                Route::post('users/{user}/block', [Debtor\UserController::class, 'block'])->name('users.block');
+                Route::post('users/{user}/unblock', [Debtor\UserController::class, 'unblock'])->name('users.unblock');
+                Route::post('users/{user}/reset-password', [Debtor\UserController::class, 'resetPassword'])->name('users.resetPassword');
+            });
 
             Route::resource('invoices', Debtor\InvoiceController::class)->only(['index', 'show']);
             Route::post('invoices/{invoice}/validate', [Debtor\InvoiceController::class, 'validateInvoice'])->name('invoices.validate');
@@ -102,10 +134,12 @@ Route::middleware('auth')->group(function () {
         Route::middleware(['account:client'])->prefix('client')->name('client.')->group(function () {
             Route::get('/', [Client\DashboardController::class, 'index'])->name('dashboard');
 
-            Route::resource('users', Client\UserController::class)->except(['show']);
-            Route::post('users/{user}/block', [Client\UserController::class, 'block'])->name('users.block');
-            Route::post('users/{user}/unblock', [Client\UserController::class, 'unblock'])->name('users.unblock');
-            Route::post('users/{user}/reset-password', [Client\UserController::class, 'resetPassword'])->name('users.resetPassword');
+            Route::middleware('manage_users')->group(function () {
+                Route::resource('users', Client\UserController::class)->except(['show']);
+                Route::post('users/{user}/block', [Client\UserController::class, 'block'])->name('users.block');
+                Route::post('users/{user}/unblock', [Client\UserController::class, 'unblock'])->name('users.unblock');
+                Route::post('users/{user}/reset-password', [Client\UserController::class, 'resetPassword'])->name('users.resetPassword');
+            });
 
             Route::resource('invoices', Client\InvoiceController::class);
             Route::post('invoices/{invoice}/submit', [Client\InvoiceController::class, 'submit'])->name('invoices.submit');
