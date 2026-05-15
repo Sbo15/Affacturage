@@ -106,6 +106,21 @@ Route::middleware('auth')->group(function () {
                 Route::get('audit/logins', [Admin\AuditController::class, 'logins'])->name('audit.logins');
             });
 
+            Route::middleware('permission:kyc.view')->group(function () {
+                Route::get('kyc', [Admin\KycController::class, 'index'])->name('kyc.index');
+                Route::get('kyc/{kyc}', [Admin\KycController::class, 'show'])->name('kyc.show');
+                Route::post('kyc/{kyc}/approve', [Admin\KycController::class, 'approve'])->middleware('permission:kyc.approve')->name('kyc.approve');
+                Route::post('kyc/{kyc}/reject', [Admin\KycController::class, 'reject'])->middleware('permission:kyc.reject')->name('kyc.reject');
+                Route::post('kyc/{kyc}/changes', [Admin\KycController::class, 'requestChanges'])->middleware('permission:kyc.review')->name('kyc.changes');
+                Route::post('kyc/{kyc}/review', [Admin\KycController::class, 'markInReview'])->middleware('permission:kyc.review')->name('kyc.review');
+            });
+
+            Route::middleware('permission:quotas.approve_request')->group(function () {
+                Route::get('quota-requests', [Admin\QuotaRequestController::class, 'index'])->name('quotaRequests.index');
+                Route::post('quota-requests/{quotaRequest}/approve', [Admin\QuotaRequestController::class, 'approve'])->name('quotaRequests.approve');
+                Route::post('quota-requests/{quotaRequest}/reject', [Admin\QuotaRequestController::class, 'reject'])->name('quotaRequests.reject');
+            });
+
             Route::middleware('permission:settings.view')->group(function () {
                 Route::get('settings', [Admin\SettingsController::class, 'index'])->name('settings.index');
                 Route::put('settings', [Admin\SettingsController::class, 'update'])->middleware('permission:settings.update')->name('settings.update');
@@ -128,6 +143,19 @@ Route::middleware('auth')->group(function () {
                 Route::post('invoices/{invoice}/send', [Bank\InvoiceController::class, 'sendToDebtor'])->middleware('permission:invoices.send_to_debtor')->name('invoices.send');
                 Route::post('invoices/{invoice}/reject', [Bank\InvoiceController::class, 'reject'])->middleware('permission:invoices.reject')->name('invoices.reject');
                 Route::post('invoices/{invoice}/pay', [Bank\InvoiceController::class, 'pay'])->middleware('permission:invoices.pay')->name('invoices.pay');
+            });
+
+            Route::middleware('permission:debtors.view')->group(function () {
+                Route::get('debtors', [Bank\DebtorExposureController::class, 'index'])->name('debtors.index');
+                Route::get('debtors/{debtor}', [Bank\DebtorExposureController::class, 'show'])->name('debtors.show');
+            });
+
+            Route::middleware('permission:payments.view')->group(function () {
+                Route::get('payments', [Bank\PaymentController::class, 'index'])->name('payments.index');
+            });
+
+            Route::middleware('permission:reports.view')->group(function () {
+                Route::get('reporting', [Bank\ReportingController::class, 'index'])->name('reporting.index');
             });
         });
 
@@ -182,6 +210,13 @@ Route::middleware('auth')->group(function () {
                 Route::post('invoices/{invoice}/cancel', [Client\InvoiceController::class, 'cancel'])->middleware('permission:invoices.cancel')->name('invoices.cancel');
 
                 Route::get('invoices/{invoice}', [Client\InvoiceController::class, 'show'])->name('invoices.show');
+            });
+
+            Route::get('simulation', [Client\SimulationController::class, 'index'])->name('simulation.index');
+            Route::post('simulation', [Client\SimulationController::class, 'compute'])->name('simulation.compute');
+
+            Route::middleware('permission:payments.view')->group(function () {
+                Route::get('payments', [Client\PaymentController::class, 'index'])->name('payments.index');
             });
         });
     });

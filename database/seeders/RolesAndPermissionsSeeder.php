@@ -60,20 +60,21 @@ class RolesAndPermissionsSeeder extends Seeder
             'bank_admin' => array_merge(
                 ['users.view', 'users.create', 'users.update'],
                 ['invoices.view', 'invoices.acquire', 'invoices.send_to_debtor', 'invoices.reject', 'invoices.pay'],
-                ['payments.view', 'payments.create', 'messages.view', 'messages.send', 'reports.view']
+                ['payments.view', 'payments.create', 'messages.view', 'messages.send', 'reports.view', 'reports.export'],
+                ['debtors.view']
             ),
             'bank_analyst' => [
                 'invoices.view', 'invoices.acquire', 'invoices.send_to_debtor',
-                'messages.view', 'messages.send', 'reports.view',
+                'messages.view', 'messages.send', 'reports.view', 'debtors.view',
             ],
             'bank_operations' => [
                 'invoices.view', 'invoices.send_to_debtor', 'invoices.pay',
-                'payments.view', 'payments.create', 'messages.view', 'messages.send',
+                'payments.view', 'payments.create', 'messages.view', 'messages.send', 'debtors.view',
             ],
             'bank_accountant' => [
-                'invoices.view', 'payments.view', 'reports.view', 'reports.export',
+                'invoices.view', 'payments.view', 'reports.view', 'reports.export', 'debtors.view',
             ],
-            'bank_reader' => ['invoices.view', 'reports.view'],
+            'bank_reader' => ['invoices.view', 'reports.view', 'debtors.view'],
 
             'debtor_admin' => array_merge(
                 ['users.view', 'users.create', 'users.update'],
@@ -93,17 +94,17 @@ class RolesAndPermissionsSeeder extends Seeder
             'client_admin' => array_merge(
                 ['users.view', 'users.create', 'users.update'],
                 ['invoices.view', 'invoices.create', 'invoices.update', 'invoices.delete', 'invoices.submit', 'invoices.cancel'],
-                ['messages.view', 'messages.send', 'reports.view']
+                ['messages.view', 'messages.send', 'reports.view', 'payments.view']
             ),
             'client_accountant' => [
                 'invoices.view', 'invoices.create', 'invoices.update', 'invoices.submit',
-                'messages.view', 'messages.send',
+                'messages.view', 'messages.send', 'payments.view',
             ],
             'client_financial_manager' => [
                 'invoices.view', 'invoices.create', 'invoices.submit', 'invoices.cancel',
-                'reports.view', 'messages.view', 'messages.send',
+                'reports.view', 'messages.view', 'messages.send', 'payments.view',
             ],
-            'client_reader' => ['invoices.view', 'reports.view'],
+            'client_reader' => ['invoices.view', 'reports.view', 'payments.view'],
         ];
 
         foreach ($roles as $roleName => $perms) {

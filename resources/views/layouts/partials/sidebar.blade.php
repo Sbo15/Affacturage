@@ -14,6 +14,8 @@
             ['label' => __('Banques'), 'route' => 'admin.banks.index', 'icon' => 'building-library', 'show' => $can('banks.view')],
             ['label' => __('Sociétés débitrices'), 'route' => 'admin.debtors.index', 'icon' => 'briefcase', 'show' => $can('debtors.view')],
             ['label' => __('Factures'), 'route' => 'admin.invoices.index', 'icon' => 'document-text', 'show' => $can('invoices.view')],
+            ['label' => 'KYC & Conformité', 'route' => 'admin.kyc.index', 'icon' => 'shield-check', 'show' => $can('kyc.view')],
+            ['label' => 'Demandes de quota', 'route' => 'admin.quotaRequests.index', 'icon' => 'arrow-up', 'show' => $can('quotas.approve_request')],
             ['label' => 'Vue d\'ensemble commissions', 'route' => 'admin.commissions.overview', 'icon' => 'chart-pie', 'show' => $can('commissions.view')],
             ['label' => 'Grille de commissions', 'route' => 'admin.commissions.index', 'icon' => 'calculator', 'show' => $can('commissions.view')],
             ['label' => __('Audit'), 'route' => 'admin.audit.index', 'icon' => 'eye', 'show' => $can('audit.view')],
@@ -24,6 +26,9 @@
             ['label' => 'Tableau de bord', 'route' => 'bank.dashboard', 'icon' => 'home', 'show' => true],
             ['label' => 'Factures à analyser', 'route' => 'bank.invoices.index', 'icon' => 'inbox', 'query' => ['status' => 'submitted'], 'show' => $can('invoices.view')],
             ['label' => 'Toutes les factures', 'route' => 'bank.invoices.index', 'icon' => 'document-text', 'show' => $can('invoices.view')],
+            ['label' => 'Débiteurs liés', 'route' => 'bank.debtors.index', 'icon' => 'briefcase', 'show' => $can('debtors.view')],
+            ['label' => 'Paiements', 'route' => 'bank.payments.index', 'icon' => 'banknotes', 'show' => $can('payments.view')],
+            ['label' => 'Reporting', 'route' => 'bank.reporting.index', 'icon' => 'chart-bar', 'show' => $can('reports.view')],
             ['label' => 'Utilisateurs', 'route' => 'bank.users.index', 'icon' => 'users', 'show' => $isEntityAdmin],
         ], fn($i) => $i['show']),
         'debtor' => array_filter([
@@ -37,6 +42,8 @@
             ['label' => 'Tableau de bord', 'route' => 'client.dashboard', 'icon' => 'home', 'show' => true],
             ['label' => 'Mes factures', 'route' => 'client.invoices.index', 'icon' => 'document-text', 'show' => $can('invoices.view')],
             ['label' => 'Nouvelle facture', 'route' => 'client.invoices.create', 'icon' => 'plus-circle', 'show' => $can('invoices.create')],
+            ['label' => 'Simulation financière', 'route' => 'client.simulation.index', 'icon' => 'calculator', 'show' => true],
+            ['label' => 'Paiements reçus', 'route' => 'client.payments.index', 'icon' => 'banknotes', 'show' => $can('payments.view')],
             ['label' => 'Mon équipe', 'route' => 'client.users.index', 'icon' => 'users', 'show' => $isEntityAdmin],
         ], fn($i) => $i['show']),
     ];
@@ -66,6 +73,9 @@
             'users' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-5a4 4 0 11-8 0 4 4 0 018 0zm6 0a4 4 0 11-8 0 4 4 0 018 0z"/>',
             'eye' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>',
             'cog' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>',
+            'banknotes' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m3 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H10a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>',
+            'shield-check' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"/>',
+            'arrow-up' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 17l6-6 4 4 8-8m0 0v6m0-6h-6"/>',
             default => '<circle cx="12" cy="12" r="3" stroke-width="1.5"/>',
         };
     };
