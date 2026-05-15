@@ -38,7 +38,8 @@ class DemoDataSeeder extends Seeder
         ];
 
         $banks = [];
-        foreach ($bankNames as $b) {
+        foreach ($bankNames as $idx => $b) {
+            $needsKyc = $idx === 0;
             $bank = Bank::firstOrCreate(
                 ['code' => $b['code']],
                 array_merge($b, [
@@ -48,7 +49,7 @@ class DemoDataSeeder extends Seeder
                     'email' => strtolower($b['code']) . '@bank.test',
                     'website' => 'https://' . strtolower($b['code']) . '.bank',
                     'status' => 'active',
-                    'kyc_status' => 'approved',
+                    'kyc_status' => $needsKyc ? 'not_started' : 'approved',
                     'country' => 'Côte d\'Ivoire',
                 ])
             );
@@ -67,6 +68,7 @@ class DemoDataSeeder extends Seeder
                     'status' => User::STATUS_ACTIVE,
                     'email_verified_at' => now(),
                     'is_primary_contact' => true,
+                    'must_complete_kyc' => $needsKyc,
                 ]
             );
             $bankAdmin->syncRoles(['bank_admin']);
@@ -126,9 +128,9 @@ class DemoDataSeeder extends Seeder
         }
 
         $clientsData = [
-            ['code' => 'CLI-DEMO', 'legal_name' => 'Demo PME SARL', 'type' => 'PME', 'bank' => 'SGB'],
-            ['code' => 'BTP-IVOIRE', 'legal_name' => 'BTP Ivoire SA', 'type' => 'ETI', 'bank' => 'BICICI'],
-            ['code' => 'TECH-AFRICA', 'legal_name' => 'Tech Africa SARL', 'type' => 'PME', 'bank' => 'NSIA'],
+            ['code' => 'CLI-DEMO', 'legal_name' => 'Demo PME SARL', 'type' => 'PME', 'bank' => 'SGB', 'kyc' => true],
+            ['code' => 'BTP-IVOIRE', 'legal_name' => 'BTP Ivoire SA', 'type' => 'ETI', 'bank' => 'BICICI', 'kyc' => false],
+            ['code' => 'TECH-AFRICA', 'legal_name' => 'Tech Africa SARL', 'type' => 'PME', 'bank' => 'NSIA', 'kyc' => false],
         ];
 
         foreach ($clientsData as $c) {
@@ -146,7 +148,7 @@ class DemoDataSeeder extends Seeder
                     'email' => 'contact@' . strtolower(str_replace('-', '', $c['code'])) . '.test',
                     'bank_id' => $banks[$c['bank']]->id,
                     'status' => 'active',
-                    'kyc_status' => 'approved',
+                    'kyc_status' => $c['kyc'] ? 'not_started' : 'approved',
                     'validated_at' => now(),
                     'validated_by' => $admin->id,
                 ]
@@ -166,6 +168,7 @@ class DemoDataSeeder extends Seeder
                     'status' => User::STATUS_ACTIVE,
                     'email_verified_at' => now(),
                     'is_primary_contact' => true,
+                    'must_complete_kyc' => $c['kyc'],
                 ]
             );
             $clientAdmin->syncRoles(['client_admin']);

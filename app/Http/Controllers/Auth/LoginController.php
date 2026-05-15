@@ -41,15 +41,38 @@ class LoginController extends Controller
 
         $user->update(['last_login_at' => now()]);
 
+        if ($user->preferred_locale) {
+            session()->put('locale', $user->preferred_locale);
+            app()->setLocale($user->preferred_locale);
+        }
+
         if ($user->status === User::STATUS_PENDING) {
             return redirect()->route('account.pending');
         }
 
-        if ($user->must_complete_kyc) {
+        if ($this->needsKyc($user)) {
             return redirect()->route('kyc.show');
         }
 
         return redirect()->intended($this->homeFor($user));
+    }
+
+    protected function needsKyc(User $user): bool
+    {
+        if ($user->isAdmin()) {
+            return false;
+        }
+        if (!$user->is_primary_contact) {
+            return false;
+        }
+        if ($user->must_complete_kyc) {
+            return true;
+        }
+        $org = $user->organization();
+        if (!$org) {
+            return false;
+        }
+        return in_array($org->kyc_status ?? 'not_started', ['not_started', 'changes_requested'], true);
     }
 
     public function logout(Request $request)

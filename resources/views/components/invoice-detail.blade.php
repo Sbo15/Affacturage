@@ -105,40 +105,46 @@
             </div>
         </div>
 
+        @php $u = auth()->user(); @endphp
         @if($role === 'client')
             <div class="rounded-2xl bg-white border border-slate-200 shadow-card p-6 space-y-3">
                 <h3 class="font-bold text-slate-900">Actions</h3>
-                @if($invoice->canBeSubmitted())
+                @if($invoice->canBeSubmitted() && $u->can('invoices.submit'))
                     <form action="{{ route('client.invoices.submit', $invoice) }}" method="POST">
                         @csrf
                         <button class="w-full px-4 py-2.5 rounded-lg gradient-brand text-white font-semibold text-sm shadow-soft">Déposer la facture</button>
                     </form>
+                @endif
+                @if($invoice->isEditable() && $u->can('invoices.update'))
                     <a href="{{ route('client.invoices.edit', $invoice) }}" class="block text-center w-full px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200">Modifier</a>
                 @endif
-                @if($invoice->canBeCancelled())
+                @if($invoice->canBeCancelled() && $u->can('invoices.cancel'))
                     <form action="{{ route('client.invoices.cancel', $invoice) }}" method="POST" onsubmit="return confirm('Confirmer l\'annulation ?')">
                         @csrf
                         <input type="hidden" name="reason" value="Annulé par le client">
                         <button class="w-full px-4 py-2.5 rounded-lg border border-rose-200 text-rose-700 font-semibold text-sm hover:bg-rose-50">Annuler la facture</button>
                     </form>
                 @endif
+                @if(!$invoice->canBeSubmitted() && !$invoice->canBeCancelled() && !$invoice->isEditable())
+                    <p class="text-xs text-slate-500">Aucune action disponible pour ce statut.</p>
+                @endif
             </div>
         @elseif($role === 'bank')
             <div class="rounded-2xl bg-white border border-slate-200 shadow-card p-6 space-y-3">
                 <h3 class="font-bold text-slate-900">Actions banque</h3>
-                @if($invoice->canBeAcquired())
+                @if($invoice->canBeAcquired() && $u->can('invoices.acquire'))
                     <form action="{{ route('bank.invoices.acquire', $invoice) }}" method="POST">
                         @csrf
                         <button class="w-full px-4 py-2.5 rounded-lg gradient-brand text-white font-semibold text-sm shadow-soft">Acquérir la facture</button>
                     </form>
                 @endif
-                @if($invoice->canBeSentToDebtor())
+                @if($invoice->canBeSentToDebtor() && $u->can('invoices.send_to_debtor'))
                     <form action="{{ route('bank.invoices.send', $invoice) }}" method="POST">
                         @csrf
                         <button class="w-full px-4 py-2.5 rounded-lg bg-purple-600 text-white font-semibold text-sm shadow-soft hover:bg-purple-700">Envoyer au débiteur</button>
                     </form>
                 @endif
-                @if($invoice->canBePaid())
+                @if($invoice->canBePaid() && $u->can('invoices.pay'))
                     <form action="{{ route('bank.invoices.pay', $invoice) }}" method="POST" class="space-y-2">
                         @csrf
                         <select name="method" class="block w-full rounded-lg border-slate-300 text-sm">
@@ -150,7 +156,7 @@
                         <button class="w-full px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-semibold text-sm shadow-soft hover:bg-emerald-700">💳 Payer le client</button>
                     </form>
                 @endif
-                @if($invoice->canBeRejected())
+                @if($invoice->canBeRejected() && $u->can('invoices.reject'))
                     <form action="{{ route('bank.invoices.reject', $invoice) }}" method="POST" class="pt-2 border-t border-slate-100">
                         @csrf
                         <textarea name="reason" rows="2" placeholder="Motif de rejet..." required class="block w-full rounded-lg border-slate-300 text-xs"></textarea>
@@ -161,18 +167,20 @@
         @elseif($role === 'debtor')
             <div class="rounded-2xl bg-white border border-slate-200 shadow-card p-6 space-y-3">
                 <h3 class="font-bold text-slate-900">Validation débiteur</h3>
-                @if($invoice->canBeValidated())
+                @if($invoice->canBeValidated() && $u->can('invoices.validate'))
                     <form action="{{ route('debtor.invoices.validate', $invoice) }}" method="POST" onsubmit="return confirm('Cette validation consommera votre quota. Confirmer ?')">
                         @csrf
                         <button class="w-full px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-semibold text-sm shadow-soft hover:bg-emerald-700">✓ Valider la créance</button>
                     </form>
+                    @if($u->can('invoices.reject'))
                     <form action="{{ route('debtor.invoices.reject', $invoice) }}" method="POST">
                         @csrf
                         <textarea name="reason" rows="2" placeholder="Motif de rejet..." required class="block w-full rounded-lg border-slate-300 text-xs"></textarea>
                         <button class="mt-2 w-full px-4 py-2 rounded-lg border border-rose-200 text-rose-700 font-semibold text-xs hover:bg-rose-50">Rejeter</button>
                     </form>
+                    @endif
                 @else
-                    <p class="text-xs text-slate-500">Aucune action disponible pour ce statut.</p>
+                    <p class="text-xs text-slate-500">Aucune action disponible pour ce statut ou vous n'avez pas la permission.</p>
                 @endif
             </div>
         @endif

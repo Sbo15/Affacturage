@@ -54,12 +54,12 @@ Route::middleware('auth')->group(function () {
             Route::get('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
         });
 
-        Route::prefix('messages')->name('messages.')->group(function () {
+        Route::prefix('messages')->name('messages.')->middleware('permission:messages.view')->group(function () {
             Route::get('/', [MessageController::class, 'index'])->name('index');
             Route::get('/create', [MessageController::class, 'create'])->name('create');
-            Route::post('/start', [MessageController::class, 'startThread'])->name('start');
+            Route::post('/start', [MessageController::class, 'startThread'])->middleware('permission:messages.send')->name('start');
             Route::get('/{thread}', [MessageController::class, 'show'])->name('show');
-            Route::post('/{thread}', [MessageController::class, 'store'])->name('store');
+            Route::post('/{thread}', [MessageController::class, 'store'])->middleware('permission:messages.send')->name('store');
         });
 
         Route::middleware(['account:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -75,26 +75,41 @@ Route::middleware('auth')->group(function () {
             Route::post('users/{user}/impersonate', [Admin\UserController::class, 'impersonate'])->name('users.impersonate');
             Route::post('users/stop-impersonate', [Admin\UserController::class, 'stopImpersonate'])->name('users.stopImpersonate');
 
-            Route::resource('clients', Admin\ClientController::class)->only(['index', 'show']);
-            Route::post('clients/{client}/activate', [Admin\ClientController::class, 'activate'])->name('clients.activate');
-            Route::post('clients/{client}/reject', [Admin\ClientController::class, 'reject'])->name('clients.reject');
-            Route::post('clients/{client}/block', [Admin\ClientController::class, 'block'])->name('clients.block');
+            Route::middleware('permission:clients.view')->group(function () {
+                Route::resource('clients', Admin\ClientController::class)->only(['index', 'show']);
+                Route::post('clients/{client}/activate', [Admin\ClientController::class, 'activate'])->middleware('permission:clients.validate')->name('clients.activate');
+                Route::post('clients/{client}/reject', [Admin\ClientController::class, 'reject'])->middleware('permission:clients.validate')->name('clients.reject');
+                Route::post('clients/{client}/block', [Admin\ClientController::class, 'block'])->middleware('permission:clients.block')->name('clients.block');
+            });
 
-            Route::resource('banks', Admin\BankController::class)->except(['edit', 'update', 'destroy']);
-            Route::resource('debtors', Admin\DebtorController::class)->except(['edit', 'update', 'destroy']);
-            Route::post('debtors/{debtor}/quota', [Admin\DebtorController::class, 'adjustQuota'])->name('debtors.adjustQuota');
+            Route::middleware('permission:banks.view')->group(function () {
+                Route::resource('banks', Admin\BankController::class)->except(['edit', 'update', 'destroy']);
+            });
 
-            Route::resource('invoices', Admin\InvoiceController::class)->only(['index', 'show']);
+            Route::middleware('permission:debtors.view')->group(function () {
+                Route::resource('debtors', Admin\DebtorController::class)->except(['edit', 'update', 'destroy']);
+                Route::post('debtors/{debtor}/quota', [Admin\DebtorController::class, 'adjustQuota'])->middleware('permission:quotas.adjust')->name('debtors.adjustQuota');
+            });
 
-            Route::get('commissions', [Admin\CommissionController::class, 'index'])->name('commissions.index');
-            Route::put('commissions/{commission}', [Admin\CommissionController::class, 'update'])->name('commissions.update');
-            Route::get('commissions/overview', [Admin\CommissionController::class, 'overview'])->name('commissions.overview');
+            Route::middleware('permission:invoices.view')->group(function () {
+                Route::resource('invoices', Admin\InvoiceController::class)->only(['index', 'show']);
+            });
 
-            Route::get('audit', [Admin\AuditController::class, 'index'])->name('audit.index');
-            Route::get('audit/logins', [Admin\AuditController::class, 'logins'])->name('audit.logins');
+            Route::middleware('permission:commissions.view')->group(function () {
+                Route::get('commissions', [Admin\CommissionController::class, 'index'])->name('commissions.index');
+                Route::put('commissions/{commission}', [Admin\CommissionController::class, 'update'])->middleware('permission:commissions.update')->name('commissions.update');
+                Route::get('commissions/overview', [Admin\CommissionController::class, 'overview'])->name('commissions.overview');
+            });
 
-            Route::get('settings', [Admin\SettingsController::class, 'index'])->name('settings.index');
-            Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+            Route::middleware('permission:audit.view')->group(function () {
+                Route::get('audit', [Admin\AuditController::class, 'index'])->name('audit.index');
+                Route::get('audit/logins', [Admin\AuditController::class, 'logins'])->name('audit.logins');
+            });
+
+            Route::middleware('permission:settings.view')->group(function () {
+                Route::get('settings', [Admin\SettingsController::class, 'index'])->name('settings.index');
+                Route::put('settings', [Admin\SettingsController::class, 'update'])->middleware('permission:settings.update')->name('settings.update');
+            });
         });
 
         Route::middleware(['account:bank'])->prefix('bank')->name('bank.')->group(function () {
@@ -107,11 +122,13 @@ Route::middleware('auth')->group(function () {
                 Route::post('users/{user}/reset-password', [Bank\UserController::class, 'resetPassword'])->name('users.resetPassword');
             });
 
-            Route::resource('invoices', Bank\InvoiceController::class)->only(['index', 'show']);
-            Route::post('invoices/{invoice}/acquire', [Bank\InvoiceController::class, 'acquire'])->name('invoices.acquire');
-            Route::post('invoices/{invoice}/send', [Bank\InvoiceController::class, 'sendToDebtor'])->name('invoices.send');
-            Route::post('invoices/{invoice}/reject', [Bank\InvoiceController::class, 'reject'])->name('invoices.reject');
-            Route::post('invoices/{invoice}/pay', [Bank\InvoiceController::class, 'pay'])->name('invoices.pay');
+            Route::middleware('permission:invoices.view')->group(function () {
+                Route::resource('invoices', Bank\InvoiceController::class)->only(['index', 'show']);
+                Route::post('invoices/{invoice}/acquire', [Bank\InvoiceController::class, 'acquire'])->middleware('permission:invoices.acquire')->name('invoices.acquire');
+                Route::post('invoices/{invoice}/send', [Bank\InvoiceController::class, 'sendToDebtor'])->middleware('permission:invoices.send_to_debtor')->name('invoices.send');
+                Route::post('invoices/{invoice}/reject', [Bank\InvoiceController::class, 'reject'])->middleware('permission:invoices.reject')->name('invoices.reject');
+                Route::post('invoices/{invoice}/pay', [Bank\InvoiceController::class, 'pay'])->middleware('permission:invoices.pay')->name('invoices.pay');
+            });
         });
 
         Route::middleware(['account:debtor'])->prefix('debtor')->name('debtor.')->group(function () {
@@ -124,11 +141,16 @@ Route::middleware('auth')->group(function () {
                 Route::post('users/{user}/reset-password', [Debtor\UserController::class, 'resetPassword'])->name('users.resetPassword');
             });
 
-            Route::resource('invoices', Debtor\InvoiceController::class)->only(['index', 'show']);
-            Route::post('invoices/{invoice}/validate', [Debtor\InvoiceController::class, 'validateInvoice'])->name('invoices.validate');
-            Route::post('invoices/{invoice}/reject', [Debtor\InvoiceController::class, 'reject'])->name('invoices.reject');
-            Route::get('quota', [Debtor\QuotaController::class, 'index'])->name('quota.index');
-            Route::post('quota/request', [Debtor\QuotaController::class, 'requestIncrease'])->name('quota.request');
+            Route::middleware('permission:invoices.view')->group(function () {
+                Route::resource('invoices', Debtor\InvoiceController::class)->only(['index', 'show']);
+                Route::post('invoices/{invoice}/validate', [Debtor\InvoiceController::class, 'validateInvoice'])->middleware('permission:invoices.validate')->name('invoices.validate');
+                Route::post('invoices/{invoice}/reject', [Debtor\InvoiceController::class, 'reject'])->middleware('permission:invoices.reject')->name('invoices.reject');
+            });
+
+            Route::middleware('permission:quotas.view')->group(function () {
+                Route::get('quota', [Debtor\QuotaController::class, 'index'])->name('quota.index');
+                Route::post('quota/request', [Debtor\QuotaController::class, 'requestIncrease'])->middleware('permission:quotas.request_increase')->name('quota.request');
+            });
         });
 
         Route::middleware(['account:client'])->prefix('client')->name('client.')->group(function () {
@@ -141,9 +163,26 @@ Route::middleware('auth')->group(function () {
                 Route::post('users/{user}/reset-password', [Client\UserController::class, 'resetPassword'])->name('users.resetPassword');
             });
 
-            Route::resource('invoices', Client\InvoiceController::class);
-            Route::post('invoices/{invoice}/submit', [Client\InvoiceController::class, 'submit'])->name('invoices.submit');
-            Route::post('invoices/{invoice}/cancel', [Client\InvoiceController::class, 'cancel'])->name('invoices.cancel');
+            Route::middleware('permission:invoices.view')->group(function () {
+                Route::get('invoices', [Client\InvoiceController::class, 'index'])->name('invoices.index');
+
+                Route::middleware('permission:invoices.create')->group(function () {
+                    Route::get('invoices/create', [Client\InvoiceController::class, 'create'])->name('invoices.create');
+                    Route::post('invoices', [Client\InvoiceController::class, 'store'])->name('invoices.store');
+                });
+
+                Route::middleware('permission:invoices.update')->group(function () {
+                    Route::get('invoices/{invoice}/edit', [Client\InvoiceController::class, 'edit'])->name('invoices.edit');
+                    Route::put('invoices/{invoice}', [Client\InvoiceController::class, 'update'])->name('invoices.update');
+                    Route::patch('invoices/{invoice}', [Client\InvoiceController::class, 'update']);
+                });
+
+                Route::delete('invoices/{invoice}', [Client\InvoiceController::class, 'destroy'])->middleware('permission:invoices.delete')->name('invoices.destroy');
+                Route::post('invoices/{invoice}/submit', [Client\InvoiceController::class, 'submit'])->middleware('permission:invoices.submit')->name('invoices.submit');
+                Route::post('invoices/{invoice}/cancel', [Client\InvoiceController::class, 'cancel'])->middleware('permission:invoices.cancel')->name('invoices.cancel');
+
+                Route::get('invoices/{invoice}', [Client\InvoiceController::class, 'show'])->name('invoices.show');
+            });
         });
     });
 });

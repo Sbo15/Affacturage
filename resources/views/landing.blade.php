@@ -1,27 +1,41 @@
 @extends('layouts.app')
 @section('content')
 <div class="min-h-screen bg-white">
-    <header class="absolute inset-x-0 top-0 z-30">
-        <nav class="max-w-7xl mx-auto px-6 lg:px-8 py-5 flex items-center justify-between">
-            <a href="/" class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center shadow-soft">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <header class="absolute inset-x-0 top-0 z-30" x-data="{ mobileNav: false }">
+        <nav class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 py-4 md:py-5 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2 md:gap-3">
+                <span class="w-9 h-9 md:w-10 md:h-10 rounded-xl gradient-brand flex items-center justify-center shadow-soft">
+                    <svg class="w-5 h-5 md:w-6 md:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l4-8 4 14 4-6 6 0"/>
                     </svg>
                 </span>
-                <span class="text-xl font-bold text-slate-900 tracking-tight">Affacturage</span>
+                <span class="text-lg md:text-xl font-bold text-slate-900 tracking-tight">Affacturage</span>
             </a>
             <div class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-700">
                 <a href="#fonctionnalites" class="hover:text-brand-600 transition">Fonctionnalités</a>
                 <a href="#processus" class="hover:text-brand-600 transition">Processus</a>
-                <a href="#acteurs" class="hover:text-brand-600 transition">Acteurs</a>
-                <a href="#tarifs" class="hover:text-brand-600 transition">Tarifs</a>
+                <a href="#acteurs" class="hover:text-brand-600 transition">Rôles</a>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-3">
                 <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 hover:text-brand-600 transition">Connexion</a>
                 <a href="{{ route('register') }}" class="text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 px-4 py-2 rounded-lg shadow-soft transition">Démarrer</a>
             </div>
+
+            <button @click="mobileNav = !mobileNav" class="md:hidden p-2 rounded-lg hover:bg-slate-100">
+                <svg x-show="!mobileNav" class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg x-show="mobileNav" x-cloak class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </nav>
+
+        <div x-show="mobileNav" x-cloak x-transition class="md:hidden absolute inset-x-0 top-full bg-white border-b border-slate-200 shadow-soft px-4 py-4 space-y-2">
+            <a href="#fonctionnalites" @click="mobileNav = false" class="block py-2 text-sm font-medium text-slate-700">Fonctionnalités</a>
+            <a href="#processus" @click="mobileNav = false" class="block py-2 text-sm font-medium text-slate-700">Processus</a>
+            <a href="#acteurs" @click="mobileNav = false" class="block py-2 text-sm font-medium text-slate-700">Rôles</a>
+            <div class="pt-3 border-t border-slate-200 flex flex-col gap-2">
+                <a href="{{ route('login') }}" class="text-center py-2 text-sm font-semibold text-slate-700 border border-slate-200 rounded-lg">Connexion</a>
+                <a href="{{ route('register') }}" class="text-center py-2 text-sm font-semibold text-white bg-brand-600 rounded-lg shadow-soft">Démarrer</a>
+            </div>
+        </div>
     </header>
 
     <section class="relative pt-32 pb-24 overflow-hidden">
@@ -127,39 +141,15 @@
         </div>
     </section>
 
-    <section id="acteurs" class="py-20 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto">
-                <p class="text-sm font-semibold text-brand-600 uppercase tracking-wider">Une plateforme, quatre acteurs</p>
-                <h2 class="mt-3 text-4xl font-extrabold text-slate-900 tracking-tight">Connecter l'écosystème du financement</h2>
-                <p class="mt-4 text-lg text-slate-600">Chaque acteur dispose de son espace dédié avec rôles et permissions sur mesure.</p>
+    <section id="acteurs" class="py-16 md:py-20 bg-gradient-to-b from-slate-50 to-white">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10 md:mb-14">
+                <p class="text-sm font-semibold text-brand-600 uppercase tracking-wider">Quel est votre rôle ?</p>
+                <h2 class="mt-3 text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight text-balance">Découvrez vos modules dédiés</h2>
+                <p class="mt-4 text-base md:text-lg text-slate-600">Chaque acteur dispose d'un espace adapté avec des rôles, permissions et workflows spécifiques.</p>
             </div>
 
-            <div class="mt-12 grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                @php
-                    $actors = [
-                        ['Administrateur', 'Pilote la plateforme : utilisateurs, validations, commissions, quotas et conformité.', 'shield-check', 'from-purple-500 to-purple-700'],
-                        ['Banque', 'Analyse, acquiert et paie les factures conformes selon les règles métier.', 'building-library', 'from-blue-500 to-blue-700'],
-                        ['Société débitrice', 'Valide ou rejette les créances qui lui sont adressées dans la limite de son quota.', 'briefcase', 'from-amber-500 to-amber-700'],
-                        ['Entreprise cliente', 'Dépose ses factures et suit en temps réel le financement de sa créance.', 'building-office', 'from-emerald-500 to-emerald-700'],
-                    ];
-                @endphp
-                @foreach($actors as $a)
-                    <div class="bg-white rounded-2xl p-6 shadow-card border border-slate-100 hover:shadow-soft hover:border-brand-100 transition">
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br {{ $a[3] }} flex items-center justify-center shadow-soft">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                @if($a[2] === 'shield-check')<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10z"/>
-                                @elseif($a[2] === 'building-library')<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 21h18M3 10h18M5 6l7-3 7 3M5 10v11M19 10v11"/>
-                                @elseif($a[2] === 'briefcase')<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 8V6a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m-2 0h12a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2v-8a2 2 0 012-2z"/>
-                                @else<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 20h16M6 20V8a2 2 0 012-2h8a2 2 0 012 2v12"/>
-                                @endif
-                            </svg>
-                        </div>
-                        <h3 class="mt-4 text-lg font-bold text-slate-900">{{ $a[0] }}</h3>
-                        <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ $a[1] }}</p>
-                    </div>
-                @endforeach
-            </div>
+            <x-roles-overview default="admin" />
         </div>
     </section>
 

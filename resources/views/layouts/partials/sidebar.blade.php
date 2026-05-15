@@ -4,44 +4,47 @@
     $org = $user->organization();
     $orgName = $org->legal_name ?? $org->name ?? 'Affacturage';
 
+    $can = fn($perm) => $user->can($perm);
+    $isEntityAdmin = $user->hasAnyRole(['super_admin', 'admin_metier', 'bank_admin', 'debtor_admin', 'client_admin']);
+
     $menus = [
-        'admin' => [
-            ['label' => __('Tableau de bord'), 'route' => 'admin.dashboard', 'icon' => 'home'],
-            ['label' => __('Clients'), 'route' => 'admin.clients.index', 'icon' => 'building-office'],
-            ['label' => __('Banques'), 'route' => 'admin.banks.index', 'icon' => 'building-library'],
-            ['label' => __('Sociétés débitrices'), 'route' => 'admin.debtors.index', 'icon' => 'briefcase'],
-            ['label' => __('Factures'), 'route' => 'admin.invoices.index', 'icon' => 'document-text'],
-            ['label' => 'Vue d\'ensemble commissions', 'route' => 'admin.commissions.overview', 'icon' => 'chart-pie'],
-            ['label' => 'Grille de commissions', 'route' => 'admin.commissions.index', 'icon' => 'calculator'],
-            ['label' => __('Audit'), 'route' => 'admin.audit.index', 'icon' => 'eye'],
-            ['label' => __('Administrateurs'), 'route' => 'admin.users.index', 'icon' => 'users'],
-            ['label' => __('Paramètres'), 'route' => 'admin.settings.index', 'icon' => 'cog'],
-        ],
-        'bank' => [
-            ['label' => 'Tableau de bord', 'route' => 'bank.dashboard', 'icon' => 'home'],
-            ['label' => 'Factures à analyser', 'route' => 'bank.invoices.index', 'icon' => 'inbox', 'query' => ['status' => 'submitted']],
-            ['label' => 'Toutes les factures', 'route' => 'bank.invoices.index', 'icon' => 'document-text'],
-            ['label' => 'Utilisateurs', 'route' => 'bank.users.index', 'icon' => 'users'],
-        ],
-        'debtor' => [
-            ['label' => 'Tableau de bord', 'route' => 'debtor.dashboard', 'icon' => 'home'],
-            ['label' => 'Factures à valider', 'route' => 'debtor.invoices.index', 'icon' => 'document-magnifying-glass', 'query' => ['status' => 'sent_to_debtor']],
-            ['label' => 'Toutes les factures', 'route' => 'debtor.invoices.index', 'icon' => 'document-text'],
-            ['label' => 'Quota', 'route' => 'debtor.quota.index', 'icon' => 'chart-bar'],
-            ['label' => 'Utilisateurs', 'route' => 'debtor.users.index', 'icon' => 'users'],
-        ],
-        'client' => [
-            ['label' => 'Tableau de bord', 'route' => 'client.dashboard', 'icon' => 'home'],
-            ['label' => 'Mes factures', 'route' => 'client.invoices.index', 'icon' => 'document-text'],
-            ['label' => 'Nouvelle facture', 'route' => 'client.invoices.create', 'icon' => 'plus-circle'],
-            ['label' => 'Mon équipe', 'route' => 'client.users.index', 'icon' => 'users'],
-        ],
+        'admin' => array_filter([
+            ['label' => __('Tableau de bord'), 'route' => 'admin.dashboard', 'icon' => 'home', 'show' => true],
+            ['label' => __('Clients'), 'route' => 'admin.clients.index', 'icon' => 'building-office', 'show' => $can('clients.view')],
+            ['label' => __('Banques'), 'route' => 'admin.banks.index', 'icon' => 'building-library', 'show' => $can('banks.view')],
+            ['label' => __('Sociétés débitrices'), 'route' => 'admin.debtors.index', 'icon' => 'briefcase', 'show' => $can('debtors.view')],
+            ['label' => __('Factures'), 'route' => 'admin.invoices.index', 'icon' => 'document-text', 'show' => $can('invoices.view')],
+            ['label' => 'Vue d\'ensemble commissions', 'route' => 'admin.commissions.overview', 'icon' => 'chart-pie', 'show' => $can('commissions.view')],
+            ['label' => 'Grille de commissions', 'route' => 'admin.commissions.index', 'icon' => 'calculator', 'show' => $can('commissions.view')],
+            ['label' => __('Audit'), 'route' => 'admin.audit.index', 'icon' => 'eye', 'show' => $can('audit.view')],
+            ['label' => __('Administrateurs'), 'route' => 'admin.users.index', 'icon' => 'users', 'show' => $isEntityAdmin],
+            ['label' => __('Paramètres'), 'route' => 'admin.settings.index', 'icon' => 'cog', 'show' => $can('settings.view')],
+        ], fn($i) => $i['show']),
+        'bank' => array_filter([
+            ['label' => 'Tableau de bord', 'route' => 'bank.dashboard', 'icon' => 'home', 'show' => true],
+            ['label' => 'Factures à analyser', 'route' => 'bank.invoices.index', 'icon' => 'inbox', 'query' => ['status' => 'submitted'], 'show' => $can('invoices.view')],
+            ['label' => 'Toutes les factures', 'route' => 'bank.invoices.index', 'icon' => 'document-text', 'show' => $can('invoices.view')],
+            ['label' => 'Utilisateurs', 'route' => 'bank.users.index', 'icon' => 'users', 'show' => $isEntityAdmin],
+        ], fn($i) => $i['show']),
+        'debtor' => array_filter([
+            ['label' => 'Tableau de bord', 'route' => 'debtor.dashboard', 'icon' => 'home', 'show' => true],
+            ['label' => 'Factures à valider', 'route' => 'debtor.invoices.index', 'icon' => 'document-magnifying-glass', 'query' => ['status' => 'sent_to_debtor'], 'show' => $can('invoices.view')],
+            ['label' => 'Toutes les factures', 'route' => 'debtor.invoices.index', 'icon' => 'document-text', 'show' => $can('invoices.view')],
+            ['label' => 'Quota', 'route' => 'debtor.quota.index', 'icon' => 'chart-bar', 'show' => $can('quotas.view')],
+            ['label' => 'Utilisateurs', 'route' => 'debtor.users.index', 'icon' => 'users', 'show' => $isEntityAdmin],
+        ], fn($i) => $i['show']),
+        'client' => array_filter([
+            ['label' => 'Tableau de bord', 'route' => 'client.dashboard', 'icon' => 'home', 'show' => true],
+            ['label' => 'Mes factures', 'route' => 'client.invoices.index', 'icon' => 'document-text', 'show' => $can('invoices.view')],
+            ['label' => 'Nouvelle facture', 'route' => 'client.invoices.create', 'icon' => 'plus-circle', 'show' => $can('invoices.create')],
+            ['label' => 'Mon équipe', 'route' => 'client.users.index', 'icon' => 'users', 'show' => $isEntityAdmin],
+        ], fn($i) => $i['show']),
     ];
 
-    $common = [
-        ['label' => 'Messagerie', 'route' => 'messages.index', 'icon' => 'chat-bubble-left-right'],
-        ['label' => 'Notifications', 'route' => 'notifications.index', 'icon' => 'bell'],
-    ];
+    $common = array_filter([
+        ['label' => 'Messagerie', 'route' => 'messages.index', 'icon' => 'chat-bubble-left-right', 'show' => $can('messages.view')],
+        ['label' => 'Notifications', 'route' => 'notifications.index', 'icon' => 'bell', 'show' => true],
+    ], fn($i) => $i['show']);
 
     $items = $menus[$type] ?? [];
 
@@ -57,6 +60,7 @@
             'inbox' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 13l3-7a2 2 0 012-1h8a2 2 0 012 1l3 7M3 13v5a2 2 0 002 2h14a2 2 0 002-2v-5M3 13h5l1 3h6l1-3h5"/>',
             'plus-circle' => '<circle cx="12" cy="12" r="9" stroke-width="1.5"/><path stroke-linecap="round" stroke-width="1.5" d="M12 8v8M8 12h8"/>',
             'chart-bar' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 19V5m4 14V11m4 8V7m4 12V13m4 6V9"/>',
+            'chart-pie' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M11 3.055A9 9 0 1020.945 13H11V3.055z M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>',
             'chat-bubble-left-right' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M9 19l-4 3v-5H4a2 2 0 01-2-2V6a2 2 0 012-2h12a2 2 0 012 2v2"/><path stroke-width="1.5" d="M14 10h6a2 2 0 012 2v7l-3-2h-5a2 2 0 01-2-2v-3a2 2 0 012-2z"/>',
             'bell' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0"/>',
             'users' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-5a4 4 0 11-8 0 4 4 0 018 0zm6 0a4 4 0 11-8 0 4 4 0 018 0z"/>',
@@ -69,17 +73,13 @@
     $unread = $user->unreadAppNotifications()->count();
 @endphp
 
-<aside x-data="{ open: false }" class="md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-72">
-    <button @click="open = true" class="md:hidden fixed top-3 left-3 z-40 p-2 rounded-lg bg-white border border-slate-200 shadow">
-        <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-    </button>
+<aside class="md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-72">
+    <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" x-transition.opacity class="md:hidden fixed inset-0 bg-slate-900/70 z-40 backdrop-blur-sm"></div>
 
-    <div x-show="open" x-cloak @click="open = false" class="md:hidden fixed inset-0 bg-slate-900/60 z-40 backdrop-blur-sm"></div>
+    <div :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
+         class="fixed md:static inset-y-0 left-0 z-50 w-72 transition-transform duration-300 transform bg-slate-900 text-slate-200 flex flex-col h-screen shadow-2xl">
 
-    <div :class="open ? 'translate-x-0' : '-translate-x-full'"
-         class="fixed md:static inset-y-0 left-0 z-50 w-72 transition-transform md:translate-x-0 transform bg-slate-900 text-slate-200 flex flex-col h-screen">
-
-        <div class="px-6 py-6 border-b border-slate-800">
+        <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-3">
                 <span class="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center shadow-soft">
                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -88,61 +88,65 @@
                 </span>
                 <div>
                     <p class="text-white font-bold text-lg tracking-tight">Affacturage</p>
-                    <p class="text-xs text-slate-400">Financement de factures</p>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wider">Financement de factures</p>
                 </div>
             </a>
+            <button @click="sidebarOpen = false" class="md:hidden p-2 -mr-2 rounded-lg hover:bg-slate-800">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
 
-        <div class="px-4 py-4 border-b border-slate-800">
+        <div class="px-4 py-4 border-b border-slate-800 bg-slate-950/40">
             <p class="text-[10px] uppercase tracking-widest text-slate-500 font-semibold">Espace</p>
             <p class="mt-1 text-sm text-white font-medium truncate">{{ $orgName }}</p>
-            <p class="text-xs text-slate-400 capitalize">{{ ['admin'=>'Administration','bank'=>'Banque affiliée','debtor'=>'Société débitrice','client'=>'Entreprise cliente'][$type] ?? $type }}</p>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <p class="text-xs text-slate-400 capitalize">{{ ['admin'=>'Administration','bank'=>'Banque affiliée','debtor'=>'Société débitrice','client'=>'Entreprise cliente'][$type] ?? $type }}</p>
+            </div>
         </div>
 
         <nav class="flex-1 px-3 py-4 overflow-y-auto scroll-thin space-y-1">
-            <p class="px-3 text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-2">Navigation</p>
+            <p class="px-3 text-[10px] uppercase tracking-widest text-slate-500 font-semibold mb-2">{{ __('Navigation') }}</p>
             @foreach($items as $item)
                 @php
                     $url = isset($item['query']) ? route($item['route'], $item['query']) : route($item['route']);
                     $active = request()->routeIs(str_replace('.index','.*',$item['route'])) || request()->routeIs($item['route']);
                 @endphp
-                <a href="{{ $url }}" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition {{ $active ? 'bg-slate-800 text-white shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $icon($item['icon']) !!}</svg>
-                    <span>{{ $item['label'] }}</span>
+                <a href="{{ $url }}" @click="sidebarOpen = false" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition group {{ $active ? 'bg-gradient-to-r from-brand-600/30 to-brand-500/10 text-white ring-1 ring-brand-500/20' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <svg class="w-5 h-5 flex-shrink-0 {{ $active ? 'text-brand-300' : 'text-slate-400 group-hover:text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $icon($item['icon']) !!}</svg>
+                    <span class="flex-1">{{ $item['label'] }}</span>
+                    @if($active)<span class="w-1 h-1 rounded-full bg-brand-300"></span>@endif
                 </a>
             @endforeach
 
-            <p class="px-3 text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-6 mb-2">Communication</p>
-            @foreach($common as $item)
-                @php $active = request()->routeIs(str_replace('.index','.*',$item['route'])); @endphp
-                <a href="{{ route($item['route']) }}" class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition {{ $active ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
-                    <span class="flex items-center gap-3">
-                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $icon($item['icon']) !!}</svg>
-                        <span>{{ $item['label'] }}</span>
-                    </span>
-                    @if($item['route'] === 'notifications.index' && $unread > 0)
-                        <span class="text-[10px] font-bold text-white bg-rose-500 px-1.5 py-0.5 rounded-full">{{ $unread }}</span>
-                    @endif
-                </a>
-            @endforeach
+            @if(count($common) > 0)
+                <p class="px-3 text-[10px] uppercase tracking-widest text-slate-500 font-semibold mt-6 mb-2">{{ __('Communication') }}</p>
+                @foreach($common as $item)
+                    @php $active = request()->routeIs(str_replace('.index','.*',$item['route'])); @endphp
+                    <a href="{{ route($item['route']) }}" @click="sidebarOpen = false" class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition {{ $active ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">{!! $icon($item['icon']) !!}</svg>
+                            <span>{{ $item['label'] }}</span>
+                        </span>
+                        @if($item['route'] === 'notifications.index' && $unread > 0)
+                            <span class="text-[10px] font-bold text-white bg-rose-500 px-1.5 py-0.5 rounded-full animate-pulse">{{ $unread }}</span>
+                        @endif
+                    </a>
+                @endforeach
+            @endif
         </nav>
 
-        <div class="px-4 py-4 border-t border-slate-800">
+        <a href="{{ route('profile.show') }}" class="px-4 py-4 border-t border-slate-800 hover:bg-slate-800/50 transition">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-brand-700 flex items-center justify-center text-white font-semibold text-sm shadow-soft">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-brand-700 flex items-center justify-center text-white font-semibold text-sm shadow-soft ring-2 ring-slate-700">
                     {{ $user->initials }}
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="text-sm text-white font-medium truncate">{{ $user->full_name }}</p>
-                    <p class="text-xs text-slate-400 truncate">{{ $user->email }}</p>
+                    <p class="text-xs text-slate-400 truncate">{{ $user->roles->first()?->name ?? $user->email }}</p>
                 </div>
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="text-slate-400 hover:text-white transition" title="Se déconnecter">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    </button>
-                </form>
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </div>
-        </div>
+        </a>
     </div>
 </aside>
